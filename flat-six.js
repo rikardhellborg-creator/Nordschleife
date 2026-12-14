@@ -5,14 +5,21 @@ this.seed=23713;this.air=this.airBase=this.airSoft=0
 this.cursor=0;this.blend=0;this.sampleLow=0;this.sr=sr;this.phase=0;this.speed=940;this.load=0;this.gear=1;this.pos=0
 this.pipe=new Float32Array(4096);this.room=new Float32Array(4096)
 this.delay=[.00213,.00246,.00207,.00252,.00221,.0024].map(t=>Math.round(t*sr))
-this.fire=[1,.94,1.035,.96,1.02,.985];this.bass=this.low=this.cut=this.blip=0
+this.fire=[1,.94,1.035,.96,1.02,.985];this.bass=this.low=this.shiftLeft=0
 this.f1=this.f2=this.f3=this.f4=this.f5=this.f6=this.dry=0
 this.state={rpm:940,v:0,gear:1,x:0,slip:0}
 this.size=2048;this.wave=new Float32Array(this.size)
 for(let i=0;i<this.size;i++){let p=i/this.size;this.wave[i]=(1-Math.exp(-p*100))*(Math.exp(-p*13)-.28*Math.exp(-p*3.2))*(1-p)}
 }
 set(s){
-if(s.gear!==this.gear){if(s.gear>this.gear)this.cut=.084;else this.blip=1;this.gear=s.gear}
+if(s.gear!==this.gear){
+ this.upshift=s.gear>this.gear
+ this.shiftStart=this.speed
+ this.shiftLength=Math.round(this.sr*(this.upshift?.083:.098))
+ this.shiftLeft=s.v>5?this.shiftLength:0
+ this.gear=s.gear
+}
+if(!s.v)this.shiftLeft=0
 if(!s.v)this.air=0
 this.state=s
 }
@@ -29,9 +36,16 @@ const airTarget=u*u*(3-2*u),airRate=1-Math.exp(-dt*12)
 const softAir=1-Math.exp(-dt*5100),bassAir=1-Math.exp(-dt*940)
 let rate=1-Math.exp(-dt*39),soft=1-Math.exp(-dt*28)
 for(let i=0;i<l.length;i++){
-this.cut-=dt;this.blip*=1-14*dt
-this.speed+=(s.rpm+this.blip*615-this.speed)*rate
-this.load+=((this.cut>0?.015:s.gas?1:.035+this.blip*.74)-this.load)*soft
+// Keep the recorded loop and cylinder phase running throughout the handover.
+let loadTarget=s.gas?1:.035
+if(this.shiftLeft>0){
+ const t=1-(--this.shiftLeft)/this.shiftLength
+ const ease=t*t*(3-2*t),pulse=16*t*t*(1-t)*(1-t)
+ this.speed=this.shiftStart+(s.rpm-this.shiftStart)*ease
+ if(this.upshift)loadTarget*=1-.12*pulse
+ else loadTarget+=(1-loadTarget)*.48*pulse
+}else this.speed+=(s.rpm-this.speed)*rate
+this.load+=(loadTarget-this.load)*soft
 let n=this.speed/9000,a=this.load,idx=this.pos&4095
 this.phase+=this.speed*dt*.05
 if(this.phase>=6)this.phase-=6
@@ -51,7 +65,7 @@ this.f3+=.108*(fire-this.f4-.31*this.f3);this.f4+=.108*this.f3
 this.f5+=.219*(fire-this.f6-.36*this.f5);this.f6+=.219*this.f5
 let bark=(base*.84+body*.78+this.f1*.28)*(1.02-.26*n)
 let intake=(this.f3*.24+this.f5*(.044+.119*n))*(.13+a)*(.25+.86*n)
-let signal=(bark+intake)*(.71+.31*n)*(this.cut>0?.33:1)
+let signal=(bark+intake)*(.71+.31*n)
 if(this.bank){
  this.cursor+=this.speed*dt*6.4
  this.blend+=(1-this.blend)*dt*14
@@ -66,7 +80,7 @@ if(this.bank){
   this.sampleLow+=(raw-this.sampleLow)*Math.min(.95,(2400+a*17500+n*3000)*dt)
   const throttle=.1+.88*a
   const body=this.sampleLow*(1-throttle)+raw*throttle
-  const recorded=body*(.039+.071*a+.022*n)*(this.cut>0?.27:1)
+  const recorded=body*(.039+.071*a+.022*n)
   const fraction=this.blend*(.92-.42*Math.max(0,(1600-this.speed)/750)-.19*Math.max(0,(this.speed-8300)/700))
   signal+=(recorded-signal)*fraction
  }
