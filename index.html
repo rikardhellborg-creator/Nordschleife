@@ -4,6 +4,36 @@
 @media(orientation:portrait){main{background:linear-gradient(#070d10cc,transparent 40%,transparent 58%,#070a0bf5 81%),url(cover.webp) 87% 48%/auto 55% no-repeat,#101717}main:before{content:'';position:absolute;inset:0;background:linear-gradient(#101717 21%,transparent 34%,transparent 62%,#080d0f 76%)}section{top:15%;transform:none}h1{font-size:12vw;margin:12px 0}section p{font-size:14px}section .primary{position:fixed;bottom:19%;width:90vw}footer .row canvas{display:none}footer strong{font-size:15px}#controls{bottom:4%;left:3%;right:3%}#controls button{width:20vw}#dash{bottom:19%}#map{top:15%}.logo{font-size:21px}#hud .round{width:37px;height:37px}}
 @media(max-height:500px){.round{width:38px;height:38px}.primary{padding:13px 23px;font-size:15px}footer strong{font-size:16px}footer small{margin-bottom:3px}#outline{width:85px;height:46px}section p{margin-bottom:4vh;font-size:14px}section{top:46%}#hint{top:28%}article{padding:15px}article p{margin:6px 0}}
 </style><link rel="stylesheet" href="race.css"><link rel="stylesheet" href="menu.css">
+<script>
+// Keep the whole game in one landscape coordinate system when the OS stays portrait.
+(()=>{
+ const phone=matchMedia('(max-width: 600px) and (orientation: portrait)')
+ const sheets=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(e=>e.sheet).filter(Boolean)
+ let rotated
+ function layout(){
+  if(phone.matches&&!rotated){
+   const swap={portrait:'landscape',landscape:'portrait',width:'height',height:'width',vw:'dvh',vh:'dvw',dvh:'dvw',dvw:'dvh',top:'left',right:'top',bottom:'right',left:'bottom'}
+   const adapt=css=>css.replace(/@media[^{]+/g,m=>m
+     .replace(/portrait|landscape|width|height/g,v=>swap[v])
+     .replace(/min-aspect-ratio:\s*6\s*\/\s*5/g,'max-aspect-ratio: 5/6'))
+     .replace(/(\d)(d?v[wh])\b/g,(_,n,u)=>n+swap[u])
+     .replace(/safe-area-inset-(top|bottom|left|right)/g,(_,v)=>'safe-area-inset-'+swap[v])
+   const css=sheets.map(s=>Array.from(s.cssRules,r=>adapt(r.cssText)).join('\n')).join('\n')
+   rotated=document.createElement('style')
+   rotated.textContent=css+'\nhtml{overflow:hidden;background:#101313}body{position:fixed;inset:0 auto auto 0;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg)}'
+   document.head.append(rotated)
+  }
+  if(rotated){
+   rotated.sheet.disabled=!phone.matches
+   for(const sheet of sheets)sheet.disabled=phone.matches
+  }
+ }
+ layout()
+ phone.addEventListener('change',layout)
+ const lock=()=>{try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}}
+ if(matchMedia('(pointer:coarse)').matches){lock();document.addEventListener('pointerdown',lock,{once:true})}
+})()
+</script>
 <canvas id="view"></canvas>
 <main id="menu"><header><button id="music"><span class="disc"><i></i><i></i><i></i><i></i></span><span>Grüne Hölle</span></button><div class="row"><button id="garage"><svg viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-16v12m5-8v4"/></svg>Provvarva</button><button id="settings" class="round" aria-label="Inställningar"></button></div></header>
 <section><small><span id="edition">Nürburgring · Tyskland</span></small><h1>Nordschleife <span>by Hellborg</span></h1><p id="subtitle"></p><button class="primary" id="start">Starta körning <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button></section>
