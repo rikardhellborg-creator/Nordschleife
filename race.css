@@ -1,0 +1,56 @@
+#hud{background:linear-gradient(180deg,#061120a6,transparent 23%,transparent 72%,#030711ba),radial-gradient(ellipse at center,transparent 55%,#05070a4a);--inset:max(3.1vw,env(safe-area-inset-left));--gold:#ffb438;--floor:max(4vh,env(safe-area-inset-bottom))}
+#hud header{left:var(--inset);right:var(--inset);align-items:center}
+#hudName{font:italic 900 clamp(16px,1.55vw,24px)/1 Arial,sans-serif;letter-spacing:.045em}
+
+
+#hud .round{background:#09101c40;border-color:#fff6}
+#map{left:auto;right:calc(var(--inset) + 115px);top:4%;transform:none;width:clamp(112px,12vw,200px)}
+#time{font-size:clamp(18px,2vw,32px);letter-spacing:.025em;margin-top:7px}
+#info{position:absolute;left:var(--inset);bottom:var(--floor)}
+#locationName{color:var(--gold);font-size:clamp(11px,1.24vw,18px);font-weight:900;letter-spacing:.06em}
+#carName{font-size:clamp(19px,2.8vw,48px);font-weight:1000;letter-spacing:-.05em;font-style:italic;transform-origin:left;transform:scaleX(.86);margin:2px 0}
+#km{font-size:12px;margin-left:9px;color:#f6fafb}
+#meter{height:3px;background:#fff4;width:88%}#progress{height:100%;background:var(--gold);width:0}
+#dash{left:auto;right:var(--inset);transform:none;bottom:var(--floor);font-size:13px;font-weight:900;text-align:right}
+#speed{font-size:clamp(46px,6.6vw,104px);font-weight:1000;letter-spacing:-.06em;line-height:1;margin-right:4px}
+#gear{background:none;color:var(--gold);font-size:clamp(25px,3.8vw,62px);padding:0;margin:0 0 0 8px;text-shadow:0 2px 7px #0006}
+#rpm{width:clamp(154px,20vw,320px);height:8px;margin-top:6px;mask-image:repeating-linear-gradient(90deg,black 0 3%,transparent 3% 4%);-webkit-mask-image:repeating-linear-gradient(90deg,black 0 3%,transparent 3% 4%)}
+#hint{top:18%;font-size:13px;border-radius:20px;background:#11182288}
+#controls{left:var(--inset);right:var(--inset);bottom:calc(var(--floor) + min(13vh,100px))}
+#controls button{border:1px solid #fffa;background:#0a0c124d;border-radius:50%;width:clamp(58px,8.5vw,86px);height:clamp(58px,8.5vw,86px);text-shadow:0 1px 5px #000;font-weight:900;font-size:12px}
+#controls #gas{background:#ffffff33}
+@media (hover:hover) and (pointer:fine){#controls{display:none}#map{right:var(--inset)}#hud header .row{position:absolute;right:0;top:calc(10vw + 3px)}#hud header .round{width:36px;height:36px}}
+@media(max-height:520px){#carName{display:none}#meter{margin-top:5px}#controls{bottom:calc(var(--floor) + 56px)}#speed{font-size:38px}#gear{font-size:25px}#rpm{height:5px}#hint{top:12%;font-size:11px}#locationName{max-width:230px}#time{font-size:17px}}
+@media(orientation:portrait){#carName{display:none}#map{top:12%;right:5%}#controls{bottom:max(5%,env(safe-area-inset-bottom))}#controls button{width:20vw;height:20vw}#dash,#info{bottom:calc(20vw + 9%)}#km{display:block;margin:4px 0}#locationName{max-width:41vw}#hint{top:25%}#speed{font-size:36px}#meter{width:37vw}#rpm{width:135px}}
+#garage{height:46px;font-size:14px;padding:0 16px;gap:8px}#previewGT{display:block;width:100%;height:min(38vh,255px);object-fit:contain;background:radial-gradient(ellipse at 50% 70%,#66707077,transparent 65%)}#revs{font-size:23px;font-style:italic;font-variant-numeric:tabular-nums}#tach{margin:12px 0 6px;height:7px;background:#ffffff20;mask-image:repeating-linear-gradient(90deg,black 0 2%,transparent 2% 2.5%)}#tach div{height:100%;background:var(--red)}#revGT{touch-action:none}#revGT:active{background:#97190d}
+@media(max-width:520px),(max-height:520px){#garage{height:38px;padding:0 10px;font-size:12px}#garage svg{width:16px}.logo{font-size:18px}#menu header .row{gap:6px}#menu header .round{width:38px;height:38px}}
+@media(max-height:480px){#previewGT{height:33vh}#panel:has(#revGT){padding:12px 20px}#revGT{padding:10px}#revs{font-size:19px}}
+.byline{text-align:center;font-size:11px;line-height:1.55;color:#bbc1c6;font-weight:400;margin-top:12px}.byline a{color:white}@media(max-height:460px){#previewGT{height:27vh}.byline{font-size:10px;margin-top:6px}}
+h1 span{display:block;color:white;text-transform:none;font-size:.35em;letter-spacing:-.03em;font-weight:600;margin-top:.31em}
+@media(max-width:480px){.logo{font-size:14px}.logo i{width:5px;height:15px}.logo i+i{margin-right:5px}#garage{padding:0 9px}#garage svg{display:none}#hudName{font-size:15px}}
+@media(max-height:460px){section{top:46%}section h1{font-size:min(7vw,10vh);margin:1.6vh 0}section p{margin-bottom:2vh}}
+html,body{height:100%;overscroll-behavior:none;touch-action:none}
+#view,#menu,#hud,#overlay{height:100dvh}
+#hud{--inset:max(3.1vw,env(safe-area-inset-left),env(safe-area-inset-right));--floor:max(4dvh,env(safe-area-inset-bottom))}
+#hud header{top:max(3dvh,env(safe-area-inset-top))}
+#controls{pointer-events:none}
+#controls button{pointer-events:auto;touch-action:none;padding:0;transform:none;contain:paint}
+#controls #gas.on,#controls button.on{background:#e73223d9;border-color:white}
+#panel{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)}
+#overlay{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media(orientation:landscape) and (max-height:520px){
+ #controls button{width:clamp(62px,18.5dvh,84px);height:clamp(62px,18.5dvh,84px)}
+ #controls{bottom:calc(var(--floor) + 60px)}
+ #controls .row{gap:14px}
+ #hud header .round{height:44px;width:44px;backdrop-filter:none}
+ #dash,#info{bottom:var(--floor)}
+ #hint{top:9%;max-width:31vw}
+}
+@media(orientation:portrait){
+ #controls{bottom:max(4dvh,calc(env(safe-area-inset-bottom) + 8px));left:4%;right:4%}
+ #controls button{width:20vw;height:20vw}
+ #controls .row{gap:2vw}
+ #dash,#info{bottom:calc(20vw + max(4dvh,env(safe-area-inset-bottom) + 8px) + 14px)}
+ #map{top:max(13dvh,calc(env(safe-area-inset-top) + 58px))}
+ #locationName{display:block!important;max-width:44vw}
+}
